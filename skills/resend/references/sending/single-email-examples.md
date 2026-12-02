@@ -50,7 +50,7 @@ email = resend.Emails.send({
     "to": ["delivered@resend.dev"],
     "subject": "Order Confirmation",
     "html": "<p>Your order has been confirmed.</p>",
-}, idempotency_key=f"order-confirmation/{order_id}")
+}, options={"idempotency_key": f"order-confirmation/{order_id}"})
 ```
 
 ### Go
@@ -262,7 +262,8 @@ resend.api_key = os.environ["RESEND_API_KEY"]
 def send_email_with_retry(params, max_retries=3, idempotency_key=None):
     for attempt in range(max_retries + 1):
         try:
-            return resend.Emails.send(params, idempotency_key=idempotency_key)
+            options = {"idempotency_key": idempotency_key} if idempotency_key else None
+            return resend.Emails.send(params, options=options)
         except resend.exceptions.ValidationError:
             # Don't retry validation errors
             raise
@@ -448,7 +449,7 @@ def send_email(
 
     for attempt in range(max_retries + 1):
         try:
-            result = resend.Emails.send(params, idempotency_key=idempotency_key)
+            result = resend.Emails.send(params, options={"idempotency_key": idempotency_key})
             return EmailResult(success=True, id=result["id"])
         except resend.exceptions.ValidationError as e:
             return EmailResult(success=False, error=str(e), retryable=False)
