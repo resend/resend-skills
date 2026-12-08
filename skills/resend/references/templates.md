@@ -162,6 +162,8 @@ await resend.templates.update('tmpl_abc123', { name: 'Order Confirmed' });
 await resend.templates.remove('tmpl_abc123');  // returns { deleted: true }
 ```
 
+**Delete can return 409 `resource_in_use`.** A template that a published automation (`enabled` or `draining`) still sends can't be deleted, and nothing is deleted. `error.used_by` lists the blocking automations as `{ object: 'automation', id, name, status }` (typed in `resend` 6.43.0+). For an `enabled` automation, remove the template from its send steps or stop it. For a `draining` one, wait for its runs to finish. Then try again.
+
 See `fetch-all-templates.mjs` for a complete pagination loop.
 
 ### Publish
@@ -200,6 +202,7 @@ Every template maintains full version history. Reverting creates a new draft fro
 | `{{{contact.first_name}}}` or `{{{contact.first_name\|there}}}` in a template | Broadcast-only syntax. Declare a template variable and pass it in `variables` on `emails.send`, or map it to `contact.first_name` in the automation's `send_email` step |
 | Variable without fallback missing at send | Add `fallbackValue` or always provide the variable |
 | Calling `.delete()` | SDK method is `.remove()` |
+| Deleting a template a published automation still sends | Returns 409 `resource_in_use`. Read `error.used_by`, fix those automations, then delete |
 | Expecting alias = name | `alias` is a separate referenceable slug; `name` is display-only |
 | 60+ variables | Max 50 — pre-render complex content as a single HTML variable |
 | No idempotency key on sends | Template sends use the same endpoint — pass `idempotencyKey` |
