@@ -85,6 +85,46 @@ resend.Events.send({
 
 Returns `202 Accepted` — the event is processed asynchronously.
 
+## Idempotency Keys on Send
+
+Every accepted event starts a run in each automation it triggers. When the same event is sent twice (a job retrying after a timeout, a queue delivering a message again, a webhook arriving twice), the contact goes through the automation twice and can get the same email twice. Send an idempotency key on every `events.send` that can be retried.
+
+Build the key from what the event is about, like `order_created/<order_id>`, so every retry of that event carries the same key. A random key per request only catches a retry of that one request.
+
+```typescript
+const { data, error, headers } = await resend.events.send(
+  {
+    event: 'order.created',
+    email: 'customer@example.com',
+    payload: { order_id: 'ord_789' },
+  },
+  { idempotencyKey: 'order_created/ord_789' },
+);
+
+const replayed = headers?.['idempotent-replayed'] === 'true';
+```
+
+```python
+resend.Events.send({
+    "event": "order.created",
+    "email": "customer@example.com",
+    "payload": {"order_id": "ord_789"},
+}, options={"idempotency_key": "order_created/ord_789"})
+```
+
+| Key Facts | |
+|-----------|---|
+| **Scope** | Event name + contact. The same key on another event or contact is a separate request |
+| **Contact matching** | `email` and `contact_id` compare case-insensitively. The same contact sent once by `contact_id` and once by `email` counts as two |
+| **Expiration** | 24 hours |
+| **Max length** | 256 characters |
+| **Same key, any payload** | Returns the first `202` with `Idempotent-Replayed: true` and starts no runs. Unlike emails, a changed payload is not an error |
+| **Same key while the first is in flight** | Returns `409`. Retry after a short wait |
+| **Failed request** | Not stored, so retry it with the same key |
+| **SDK minimums** | Node.js `resend` >= 6.42.0, Python `resend` >= 2.57.0 |
+
+The key only covers the same event within 24 hours. To keep a contact from going through an automation again across separate events, or after 24 hours, the automation needs its own rule for repeat entries: that is set on the automation, not on the event.
+
 ## Update and Delete
 
 Only the `schema` field can be updated. Set to `null` to clear it. Get, update, and delete all accept either the event ID (UUID) or event name as `identifier`.
@@ -114,6 +154,8 @@ const { data, error } = await resend.events.remove('order.completed');
 | Providing both `contactId`/`contact_id` and `email` on send | Provide exactly one — not both |
 | Providing neither `contactId`/`contact_id` nor `email` on send | Exactly one is required to associate the event with a contact |
 | Expecting synchronous response from send | Send returns `202 Accepted` — processing is async |
+| Retrying send without an idempotency key | Pass `idempotencyKey` / `idempotency_key` built from the event's own ID, or a retry starts a second automation run |
+| Expecting a changed payload under the same key to start a new run | Same key + event + contact within 24 hours is always a replay. Use a new key for a new event |
 | Trying to update the event name | Only `schema` can be updated — delete and recreate for name changes |
 | Schema type mismatch in payload | Payload values should match the schema types (`string`, `number`, `boolean`, `date`) |
 | Not checking `error` in Node.js | SDK returns `{ data, error }`, does not throw — always destructure and check |
