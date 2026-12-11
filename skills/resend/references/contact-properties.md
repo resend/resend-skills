@@ -90,13 +90,16 @@ const { data, error } = await resend.contacts.create({
 
 ## Using in Broadcast HTML
 
-Use triple-mustache syntax with a pipe for fallbacks:
+Reference custom contact properties with triple-mustache syntax and the `contact.` namespace (`{{{contact.<key>}}}`), matching the property's case-sensitive `key`:
 
 ```html
-<p>Hi {{{FIRST_NAME|there}}}, welcome from {{{company_name|your company}}}!</p>
+<p>Hi {{{contact.first_name|there}}}, welcome from {{{contact.company_name}}}!</p>
+<p><a href="{{{contact.referral_url}}}">Share your referral link</a></p>
 ```
 
-The fallback after the pipe overrides the property-level `fallbackValue` for that specific broadcast.
+Do **not** omit the `contact.` prefix (e.g. `{{{referral_url}}}` or `{{{company_name}}}`) — Resend's broadcast engine requires the `contact.` namespace and renders an empty string without it.
+
+Built-in contact fields such as `{{{contact.first_name|there}}}` support inline `|fallback` values. Custom contact properties use the `fallbackValue` configured on the contact property when a contact has no value set.
 
 This syntax works in broadcasts only. A template sent by an automation can't read contact properties directly: map them in the `send_email` step instead (see [automations.md](automations.md#contact-fields-in-send_email)).
 
@@ -108,6 +111,7 @@ This syntax works in broadcasts only. A template sent by an automation can't rea
 | Updating fields other than `fallbackValue` | Only `fallbackValue` can be updated via the API |
 | `fallbackValue` type mismatch | Must match the property `type` (string value for string property, number for number) |
 | `{{VAR}}` instead of `{{{VAR}}}` in broadcast HTML | Triple braces required |
+| `{{{referral_url}}}` instead of `{{{contact.referral_url}}}` in broadcast HTML | Prefix contact properties with `contact.` — omitting the namespace renders an empty string |
 | Special characters in key | Only alphanumeric characters and underscores allowed |
 | Calling `.delete()` instead of `.remove()` | Node.js SDK uses `.remove()` for all delete operations |
 | Ignoring `error` return | Node.js SDK returns `{ data, error }` — always check `error` |

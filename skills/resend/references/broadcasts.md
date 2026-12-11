@@ -33,8 +33,8 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 const { data: broadcast, error: createError } = await resend.broadcasts.create({
   name: 'March Newsletter',
   from: 'Acme <news@acme.com>',
-  subject: 'Hi {{{FIRST_NAME|there}}}, here is your March update',
-  html: '<p>Hi {{{FIRST_NAME|there}}}</p><a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a>',
+  subject: 'Hi {{{contact.first_name|there}}}, here is your March update',
+  html: '<p>Hi {{{contact.first_name|there}}}</p><a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a>',
   segmentId: 'seg_abc123',
   topicId: 'top_xyz789',     // optional: controls topic-level unsubscribes
 });
@@ -145,12 +145,17 @@ resend.Broadcasts.send({"broadcast_id": broadcast["id"]})
 
 ## Contact Property Interpolation
 
-Use triple-mustache with a pipe for fallbacks: `{{{PROPERTY_KEY|fallback}}}`
+Prefix contact properties with the `contact.` namespace inside triple mustaches: `{{{contact.<property_key>}}}` (e.g. `{{{contact.referral_url}}}`).
+
+Do **not** omit the `contact.` prefix (e.g. `{{{referral_url}}}`) — Resend's broadcast engine requires the namespace and renders an empty string without it.
+
+Built-in contact fields such as `{{{contact.first_name|there}}}` support inline `|fallback` values. Custom contact properties use the property-level `fallbackValue` configured on the contact property when a contact has no value set.
 
 This works in **broadcasts only**. A template sent by an automation or `emails.send` can't read contact properties or inline fallbacks. See [automations.md](automations.md#contact-fields-in-send_email) for the template equivalent.
 
 ```html
-<p>Hi {{{FIRST_NAME|there}}}, your balance is {{{BALANCE|0}}}.</p>
+<p>Hi {{{contact.first_name|there}}},</p>
+<p><a href="{{{contact.referral_url}}}">Share your referral link</a></p>
 <a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a>
 ```
 
@@ -166,6 +171,7 @@ This works in **broadcasts only**. A template sent by an automation or `emails.s
 | Missing `segmentId` | Required — broadcasts target segments, not all contacts |
 | Missing unsubscribe link | Include `{{{RESEND_UNSUBSCRIBE_URL}}}` in HTML |
 | `{{VAR}}` instead of `{{{VAR}}}` | Triple braces required for variable interpolation |
+| `{{{referral_url}}}` instead of `{{{contact.referral_url}}}` | Prefix contact properties with `contact.` — omitting the namespace renders an empty string |
 | Ignoring `error` return | Node.js SDK returns `{ data, error }` — always check `error` |
 | `scheduledAt` format confusion | Accepts both ISO 8601 (`2025-03-15T10:00:00Z`) and natural language (`in 1 hour`) |
 | Treating clicked links' `id` as an entity ID | It's an opaque pagination cursor for that row — use it with `after`/`before`, not to look up the link elsewhere |
