@@ -21,6 +21,8 @@ These are the minimum versions required for full functionality (sending, receivi
 
 Inboxes (`inboxes.*`) need Node.js `resend` >= 6.36.0 or Python `resend` >= 2.51.0. For the other languages, install the latest version. See [inboxes.md](inboxes.md).
 
+Idempotency keys on `events.send` need Node.js `resend` >= 6.42.0 or Python `resend` >= 2.57.0. See [events.md](events.md#idempotency-keys-on-send).
+
 ## Detecting Project Language
 
 Check for these files to determine the project's language/framework:

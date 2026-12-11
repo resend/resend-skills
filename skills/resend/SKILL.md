@@ -4,7 +4,7 @@ description: Use when working with the Resend email API — sending transactiona
 license: MIT
 metadata:
     author: resend
-    version: "3.18.3"
+    version: "3.19.0"
     homepage: https://resend.com/agent-skills
     source: https://github.com/resend/resend-skills
     openclaw:
@@ -171,7 +171,7 @@ export async function POST(req: Request) {
 | **Manage segments** (contact groups) | [segments.md](references/segments.md) — broadcast targeting, contact grouping |
 | **Manage topics** (subscriptions) | [topics.md](references/topics.md) — opt-in/out preferences, broadcast filtering |
 | **Create automations** (event-driven workflows) | [automations.md](references/automations.md) — steps, connections, runs, conditions |
-| **Define and send events** (automation triggers) | [events.md](references/events.md) — schemas, payloads, contact association |
+| **Define and send events** (automation triggers) | [events.md](references/events.md) — schemas, payloads, contact association, idempotency keys |
 | **Check account usage and quotas** | [usage.md](references/usage.md) — emails, contacts, segments, broadcasts, AI credits, automation runs, domains, rate limit |
 | **Manage inboxes** (threads, replies, drafts) | [inboxes.md](references/inboxes.md) — labels, folders, search, agent settings, inbox webhook events |
 | **Install SDK** (8+ languages) | [installation.md](references/installation.md) |
