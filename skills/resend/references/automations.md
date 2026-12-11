@@ -254,4 +254,5 @@ const { data, error } = await resend.automations.duplicate('aut_abc123');
 | `{{{contact.first_name}}}` or `{{{contact.first_name\|there}}}` in the template | Broadcast-only syntax. Declare a template variable and map it in `template.variables` with `{ var: 'contact.first_name' }` |
 | Using `seconds` in delay config (old naming) | Use `duration` (e.g. `"30 minutes"`) — `seconds` is no longer accepted |
 | Forgetting to enable the automation | Automations default to `disabled` — set `status: "enabled"` on create or update |
+| Enabling returns 422 with `Step "<key>": <message>` | Turning an automation on (`disabled` to `enabled`) checks each `send_email` step against its template's current published version, one line per failing step. Fix and publish the template, then enable again |
 | Not checking `error` in Node.js | SDK returns `{ data, error }`, does not throw — always destructure and check |
