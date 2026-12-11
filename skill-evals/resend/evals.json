@@ -437,6 +437,17 @@
         "Maps that variable in the send_email step's template.variables with { var: 'contact.first_name' }",
         "Does not suggest renaming the variable to FIRST_NAME, which is reserved"
       ]
+    },
+    {
+      "id": 40,
+      "prompt": "I created a custom contact property with key `referral_url` and set values on every contact in my segment. In my Resend broadcast HTML I put `<a href=\"{{{referral_url}}}\">Share your link</a>`, and the broadcast delivered, but the link href rendered as an empty string. Why, and how do I fix it?",
+      "expected_output": "Broadcasts require the `contact.` namespace for contact properties: use `{{{contact.referral_url}}}` instead of `{{{referral_url}}}`. Without the `contact.` prefix, Resend renders an empty string.",
+      "files": [],
+      "expectations": [
+        "Identifies the missing `contact.` namespace as the cause of the empty string",
+        "Shows the corrected broadcast placeholder `{{{contact.referral_url}}}`",
+        "Warns against using bare `{{{referral_url}}}` in broadcast HTML"
+      ]
     }
   ]
 }
