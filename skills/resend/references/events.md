@@ -112,16 +112,18 @@ resend.Events.send({
 }, options={"idempotency_key": "order_created/ord_789"})
 ```
 
+The key needs Node.js `resend` 6.42.0 or later, or Python `resend` 2.57.0 or later.
+
 | Key Facts | |
 |-----------|---|
+| **Format** | `<event-type>/<entity-id>` (e.g., `order_created/<order-id>`) |
+| **Length** | 1 to 256 characters |
+| **Expiration** | 24 hours |
 | **Scope** | Event name + contact. The same key on another event or contact is a separate request |
 | **Contact matching** | `email` and `contact_id` compare case-insensitively. The same contact sent once by `contact_id` and once by `email` counts as two |
-| **Expiration** | 24 hours |
-| **Max length** | 256 characters |
-| **Same key, any payload** | Returns the first `202` with `Idempotent-Replayed: true` and starts no runs. Unlike emails, a changed payload is not an error |
-| **Same key while the first is in flight** | Returns `409`. Retry after a short wait |
-| **Failed request** | Not stored, so retry it with the same key |
-| **SDK minimums** | Node.js `resend` >= 6.42.0, Python `resend` >= 2.57.0 |
+| **Same key + any payload** | Returns the first successful (2xx) response and starts no runs. The response has the `idempotent-replayed: true` header. Unlike emails, a changed payload is not an error |
+| **Failed first request** | Not stored. Retry it with the same key |
+| **Same key while the first request runs** | Returns 409 `concurrent_idempotent_requests` |
 
 The key only covers the same event within 24 hours. To keep a contact from going through an automation again across separate events, or after 24 hours, the automation needs its own rule for repeat entries: that is set on the automation, not on the event.
 
