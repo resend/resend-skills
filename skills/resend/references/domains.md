@@ -20,12 +20,15 @@ Create → Add DNS records → Verify → Poll status → Send
 | Update | `resend.domains.update(params)` | Update tracking, TLS, capabilities |
 | Delete | `resend.domains.remove(id)` | Permanent — not `.delete()` |
 | Verify | `resend.domains.verify(id)` | Triggers async DNS verification |
+| Get connect link | `resend.domains.getConnectLink(id)` | One-click Domain Connect links to add the DNS records at the provider |
 
 ### Python
 
 `resend.Domains.create/get/list/update/remove/verify` — same operations with snake_case params (e.g., `custom_return_path`, `open_tracking`, `click_tracking`).
 
 > **Claiming a domain another Resend account already verified?** See [Claim a Domain](#claim-a-domain) — available in the Node.js, Python, Ruby, Go, Rust, and Java SDKs, and the CLI (`resend domains claim`).
+
+> **Adding DNS records without copying them by hand?** See [Domain Connect Link](#domain-connect-link) — available in the Node.js SDK (`resend >= 6.44.0`) and REST API.
 
 > **Moving a domain to Resend Forge?** See [Enable Forge](#enable-forge) — available in the Node.js, Python, Ruby, Go, Java, and .NET SDKs, and the CLI (`resend domains forge enable`).
 
@@ -71,6 +74,8 @@ domain = resend.Domains.create({
 
 ## Verify Flow
 
+If the DNS provider supports Domain Connect, offer the [connect link](#domain-connect-link) instead of listing records to copy.
+
 After adding DNS records to your provider, trigger verification and poll:
 
 ```typescript
@@ -100,6 +105,42 @@ const { data, error } = await resend.domains.update({
   tls: 'enforced',
   capabilities: { sending: 'enabled', receiving: 'enabled' },
 });
+```
+
+## Domain Connect Link
+
+Returns one-click Domain Connect links. Each link opens the domain's DNS provider, where the domain owner approves the records Resend needs, so nobody copies DNS records by hand.
+
+```
+Get connect link → Owner opens the link and approves → Verify → Poll status → Send
+```
+
+Available in the **Node.js** SDK (`resend >= 6.44.0`) and REST API (`GET /domains/{domain_id}/connect-link`).
+
+| Operation | Method | Notes |
+|-----------|--------|-------|
+| Get connect link | `resend.domains.getConnectLink(id)` | Returns `{ object: 'connect_link', supported: false }` when Domain Connect can't set up the domain at its DNS provider; otherwise `supported: true`, `dns_provider`, and `links` |
+
+Each entry in `links` has a `purpose` and a `url`. `mail` adds the domain's DNS records. `tracking` is returned only when the domain has a tracking subdomain.
+
+```typescript
+const { data, error } = await resend.domains.getConnectLink(
+  '4dd369bc-aa82-4ff3-97de-514ae3000ee0',
+);
+if (error) {
+  console.error(error);
+  return;
+}
+
+if (!data.supported) {
+  // Fall back to the records from resend.domains.get(id)
+  return;
+}
+
+console.log(data.dns_provider); // e.g. 'cloudflare'
+for (const link of data.links) {
+  console.log(link.purpose, link.url); // 'mail' | 'tracking'
+}
 ```
 
 ## Claim a Domain
@@ -258,4 +299,6 @@ print(latest["records"])
 | Looking for a claim method in PHP or .NET | Claims are in the Node.js, Python, Ruby, Go, Rust, and Java SDKs (plus CLI and REST API) — PHP/.NET don't support them yet |
 | Using the top-level domain `status` to know Forge is done | It can read `verified` before the MX record moves — check the `status` of the Forge record and, when receiving moved, the `Receiving` record |
 | Passing the current return path (often `send`) as `customReturnPath` on Forge enable | The API rejects it with `return_path_unavailable` — pick another subdomain, like `forge` |
+| Reading `links` without checking `supported` | `links` and `dns_provider` exist only when `supported` is `true` — otherwise show the DNS records from `domains.get()` |
+| Treating approval at the DNS provider as verification | The link only adds the records — still call `domains.verify()` and poll `domains.get()` |
 | Verifying a Forge record without `scope` | Pass `scope: ['forge']`, so only the Forge record is checked |
