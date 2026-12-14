@@ -28,7 +28,7 @@ Create → Add DNS records → Verify → Poll status → Send
 
 > **Claiming a domain another Resend account already verified?** See [Claim a Domain](#claim-a-domain) — available in the Node.js, Python, Ruby, Go, Rust, and Java SDKs, and the CLI (`resend domains claim`).
 
-> **Adding DNS records without copying them by hand?** See [Domain Connect Link](#domain-connect-link) — available in the Node.js SDK (`resend >= 6.44.0`) and REST API.
+> **Adding DNS records without copying them by hand?** See [Domain Connect Link](#domain-connect-link).
 
 > **Moving a domain to Resend Forge?** See [Enable Forge](#enable-forge) — available in the Node.js, Python, Ruby, Go, Java, and .NET SDKs, and the CLI (`resend domains forge enable`).
 
@@ -114,8 +114,6 @@ Returns one-click Domain Connect links. Each link opens the domain's DNS provide
 ```
 Get connect link → Owner opens the link and approves → Verify → Poll status → Send
 ```
-
-Available in the **Node.js** SDK (`resend >= 6.44.0`) and REST API (`GET /domains/{domain_id}/connect-link`).
 
 | Operation | Method | Notes |
 |-----------|--------|-------|
