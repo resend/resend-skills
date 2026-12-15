@@ -12,17 +12,18 @@
 
 ## Register Webhook via the API
 
-**Prefer the Resend Webhook API** to create webhooks programmatically instead of asking users to do it manually in the dashboard. This is faster, less error-prone, and gives you the signing secret directly in the response.
+**Prefer the Resend Webhook API** to create webhooks programmatically instead of asking users to do it manually in the dashboard. This is faster, less error-prone, and lets you write the signing secret straight to the secret store.
 
 The API endpoint is `POST https://api.resend.com/webhooks`. You need:
 - `endpoint` (string, required): Your full public webhook URL (e.g., `https://<your-tunnel-domain>/webhook`)
 - `events` (string[], required): Event types to subscribe to. For an agent inbox, use `["inbox.email.received"]`. For [Receiving without an inbox](../SKILL.md#receiving-without-an-inbox), use `["email.received"]`
 
-The response includes a `signing_secret` (format: `whsec_xxxxxxxxxx`) — **store this immediately** as `RESEND_WEBHOOK_SECRET`. This is the only time you'll see it in the response.
+The response includes a `signing_secret` (format: `whsec_...`). Write it straight to the user's secret store as `RESEND_WEBHOOK_SECRET`. Never print it, log it or show it to the user. Report the webhook `id` in place of the secret. The examples append it to `.env.local`. Before you write to that file, make sure `.gitignore` covers it.
 
 ### Node.js
 
 ```typescript
+import { appendFileSync } from 'node:fs';
 import { Resend } from 'resend';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -37,48 +38,56 @@ if (error) {
   throw error;
 }
 
-// IMPORTANT: Store the signing secret — you need it to verify incoming webhooks
-// Write it directly to .env, never log it
+// Write the signing secret to the secret store, never to output
+appendFileSync('.env.local', `\nRESEND_WEBHOOK_SECRET=${data.signing_secret}\n`, { mode: 0o600 });
 console.log('Webhook created:', data.id);
 ```
 
 ### Python
 
 ```python
+import os
 import resend
 
-resend.api_key = 're_xxxxxxxxx'
+resend.api_key = os.environ["RESEND_API_KEY"]
 
 webhook = resend.Webhooks.create(params={
     "endpoint": "https://<your-tunnel-domain>/webhook",
     "events": ["inbox.email.received"],
 })
 
+# Write the signing secret to the secret store, never to output
+fd = os.open(".env.local", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+with os.fdopen(fd, "a") as f:
+    f.write(f"\nRESEND_WEBHOOK_SECRET={webhook['signing_secret']}\n")
 print(f"Webhook created: {webhook['id']}")
 ```
 
 ### cURL
 
 ```bash
-curl -X POST 'https://api.resend.com/webhooks' \
-  -H 'Authorization: Bearer re_xxxxxxxxx' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "endpoint": "https://<your-tunnel-domain>/webhook",
-    "events": ["inbox.email.received"]
-  }'
-
-# Response:
-# {
-#   "object": "webhook",
-#   "id": "4dd369bc-aa82-4ff3-97de-514ae3000ee0",
-#   "signing_secret": "whsec_xxxxxxxxxx"
-# }
+# Save the secret and print only the id. On an API error, print the error and save nothing.
+(
+  umask 077
+  curl -sS --fail-with-body -X POST 'https://api.resend.com/webhooks' \
+    -H "Authorization: Bearer $RESEND_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "endpoint": "https://<your-tunnel-domain>/webhook",
+      "events": ["inbox.email.received"]
+    }' -o webhook.json || { test -s webhook.json && cat webhook.json >&2; rm -f webhook.json; exit 1; }
+  secret=$(jq -er .signing_secret webhook.json) || { rm -f webhook.json; exit 1; }
+  printf '\nRESEND_WEBHOOK_SECRET=%s\n' "$secret" >> .env.local
+  jq -r .id webhook.json
+  rm webhook.json
+)
 ```
+
+The response is `{ "object": "webhook", "id": "<uuid>", "signing_secret": "whsec_..." }`.
 
 ### Other SDKs
 
-The webhook creation API is available in all Resend SDKs: Go, Ruby, PHP, Rust, Java, and .NET. The pattern is the same — pass `endpoint` and `events`, and read `signing_secret` from the response.
+The webhook creation API is available in all Resend SDKs: Go, Ruby, PHP, Rust, Java, and .NET. The pattern is the same. Pass `endpoint` and `events`, and write `signing_secret` from the response to the secret store.
 
 ## Webhook Signing Secret and Verification
 

@@ -84,7 +84,7 @@ npm list resend
 ### Webhook returns 400 errors
 
 **Possible causes:**
-1. **Wrong signing secret** — The signing secret is returned when you create the webhook via the API (`data.signing_secret`). If you've lost it, delete and recreate the webhook to get a new one.
+1. **Wrong signing secret** — The signing secret is returned when you create the webhook via the API (`data.signing_secret`). If you've lost it, read it back with a webhook `get`, or rotate it. Never print it.
 2. **Body parsing issue** — You must use the raw body for verification. Use `express.raw({ type: 'application/json' })` on the webhook route, not `express.json()`.
 3. **SDK version too old** — Update to `resend@latest`.
 
