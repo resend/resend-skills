@@ -27,11 +27,16 @@ Create, list, update, and delete API keys programmatically. No get endpoint exis
 
 Only `name` can be changed. `permission` and `domainId` are fixed at creation — recreate the key to change either.
 
+## Handling the New Token
+
+The create response holds the new key's `token`. It is returned only once. Write it straight to the user's secret store, and never print, log or return it. Report only the key `id`. The examples write it to `.env.local`.
+
 ## Examples
 
 ### Node.js
 
 ```typescript
+import { appendFileSync } from 'node:fs';
 import { Resend } from 'resend';
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -47,9 +52,9 @@ if (error) {
   return;
 }
 
-// IMPORTANT: This is the only time the token is returned -- store it now
-console.log('API Key:', data.token);  // re_xxxxxxxxx
-console.log('Key ID:', data.id);
+// The token is returned only once. Write it to the secret store, never to output.
+appendFileSync('.env.local', `RESEND_SENDING_KEY=${data.token}\n`, { mode: 0o600 });
+console.log('Created key', data.id);
 
 // List all keys (tokens are NOT included in list response)
 const { data: keys, error: listError } = await resend.apiKeys.list();
@@ -66,9 +71,10 @@ const { data: deleted, error: deleteError } = await resend.apiKeys.remove('api_k
 ### Python
 
 ```python
+import os
 import resend
 
-resend.api_key = "re_xxxxxxxxx"
+resend.api_key = os.environ["RESEND_API_KEY"]
 
 # Create a domain-scoped sending key
 key = resend.ApiKeys.create({
@@ -77,8 +83,11 @@ key = resend.ApiKeys.create({
     "domain_id": "d_abc123",
 })
 
-# IMPORTANT: Store the token immediately
-print(f"API Key: {key['token']}")
+# The token is returned only once. Write it to the secret store, never to output.
+fd = os.open(".env.local", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+with os.fdopen(fd, "a") as f:
+    f.write(f"RESEND_SENDING_KEY={key['token']}\n")
+print(f"Created key {key['id']}")
 
 # List all keys
 keys = resend.ApiKeys.list()
@@ -97,7 +106,8 @@ resend.ApiKeys.remove("api_key_id")
 
 | Mistake | Fix |
 |---------|-----|
-| Not storing the token on create | The token is returned **once** — store it immediately |
+| Not storing the token on create | The token is returned **once**. Write it to the secret store immediately |
+| Printing or logging the token | It puts a live key in logs and in the agent's context. Write it to the secret store and report only the key `id` |
 | Expecting a get endpoint | Doesn't exist — list returns metadata only (no tokens) |
 | Trying to update `permission` or `domainId` | Only `name` can be patched — recreate the key to change scope |
 | Setting `domainId` with `full_access` | `domainId` only applies to `sending_access` keys |

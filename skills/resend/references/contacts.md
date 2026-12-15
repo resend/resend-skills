@@ -153,7 +153,7 @@ Properties that aren't already defined on your contacts are created automaticall
 
 ```bash
 curl -X POST 'https://api.resend.com/contacts/imports' \
-  -H 'Authorization: Bearer re_xxxxxxxxx' \
+  -H "Authorization: Bearer $RESEND_API_KEY" \
   -F 'file=@contacts.csv;type=text/csv' \
   -F 'column_map={"email":"Email","first_name":"First Name"}' \
   -F 'on_conflict=upsert'

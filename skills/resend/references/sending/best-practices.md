@@ -108,7 +108,7 @@ sent, err := client.Emails.Send(params)
 
 ```bash
 curl -X POST 'https://api.resend.com/emails' \
-  -H 'Authorization: Bearer re_xxxxxxxxx' \
+  -H "Authorization: Bearer $RESEND_API_KEY" \
   -H 'Content-Type: application/json' \
   -H 'Idempotency-Key: order-confirmation/12345' \
   -d '{
