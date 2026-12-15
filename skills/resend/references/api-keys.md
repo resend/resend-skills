@@ -29,7 +29,7 @@ Only `name` can be changed. `permission` and `domainId` are fixed at creation �
 
 ## Handling the New Token
 
-The create response holds the new key's `token`. It is returned only once. Write it straight to the user's secret store, and never print, log or return it. Report only the key `id`. The examples write it to `.env.local`.
+The create response holds the new key's `token`. It is returned only once. Write it straight to the user's secret store. Never print it, log it or show it to the user. Report the key `id` in place of the token. The examples append it to `.env.local`. Before you write to that file, make sure `.gitignore` covers it.
 
 ## Examples
 
@@ -53,7 +53,7 @@ if (error) {
 }
 
 // The token is returned only once. Write it to the secret store, never to output.
-appendFileSync('.env.local', `RESEND_SENDING_KEY=${data.token}\n`, { mode: 0o600 });
+appendFileSync('.env.local', `\nRESEND_SENDING_KEY=${data.token}\n`, { mode: 0o600 });
 console.log('Created key', data.id);
 
 // List all keys (tokens are NOT included in list response)
@@ -86,7 +86,7 @@ key = resend.ApiKeys.create({
 # The token is returned only once. Write it to the secret store, never to output.
 fd = os.open(".env.local", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
 with os.fdopen(fd, "a") as f:
-    f.write(f"RESEND_SENDING_KEY={key['token']}\n")
+    f.write(f"\nRESEND_SENDING_KEY={key['token']}\n")
 print(f"Created key {key['id']}")
 
 # List all keys
@@ -107,7 +107,7 @@ resend.ApiKeys.remove("api_key_id")
 | Mistake | Fix |
 |---------|-----|
 | Not storing the token on create | The token is returned **once**. Write it to the secret store immediately |
-| Printing or logging the token | It puts a live key in logs and in the agent's context. Write it to the secret store and report only the key `id` |
+| Printing or logging the token | It puts a live key in logs and in the agent's context. Write it to the secret store and report the key `id` in place of the token |
 | Expecting a get endpoint | Doesn't exist — list returns metadata only (no tokens) |
 | Trying to update `permission` or `domainId` | Only `name` can be patched — recreate the key to change scope |
 | Setting `domainId` with `full_access` | `domainId` only applies to `sending_access` keys |
