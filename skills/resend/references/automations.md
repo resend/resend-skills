@@ -64,8 +64,6 @@ connections: [
 ],
 ```
 
-The step is behind a per-team feature flag for now. Teams without it get a 422 `validation_error`: "The `skip_repeats` step type is not available for this team yet."
-
 ### Contact fields in send_email
 
 The template only reads the variables the step maps. To greet the contact by name, the template declares a variable (e.g. `USER_FIRST_NAME` with fallback `there`) and the step maps it with `{ var: 'contact.first_name' }`. The variable can't be called `FIRST_NAME`: that name is reserved, so the template rejects it.
