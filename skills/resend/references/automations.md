@@ -2,7 +2,7 @@
 
 ## Overview
 
-Automations are event-driven workflows composed of steps connected in a directed graph. Each automation has a trigger step that starts the flow, followed by action steps (send email, delay, wait for event, condition, contact update, contact delete, add to segment).
+Automations are event-driven workflows composed of steps connected in a directed graph. Each automation has a trigger step that starts the flow, followed by action steps (send email, delay, wait for event, condition, contact update, contact delete, add to segment, skip repeats).
 
 Automations are created in a `disabled` state by default. Set `status: "enabled"` to activate.
 
@@ -44,6 +44,25 @@ Each step has a `key` (unique within the graph), a `type`, and a `config` object
 | `contact_update` | `{ first_name?, last_name?, unsubscribed?, properties? }` | Updates the contact |
 | `contact_delete` | `{}` | Deletes the contact |
 | `add_to_segment` | `{ segment_id: string }` | Adds the contact to a segment |
+| `skip_repeats` | `{ skip: "always" }` or `{ skip: "for", duration: string }` | Lets each contact through once (`always`) or once per window (`for`). A later run that reaches the step for that contact ends as `skipped`. `duration` uses the `delay` format, between `"1 hour"` and `"90 days"` |
+
+### Skip repeats
+
+Use `skip_repeats` to send a welcome or onboarding flow only once per contact, even if the trigger event fires again. Use `{ skip: "for", duration: "30 days" }` to send it at most once per window. Place it right after the trigger, before the first `send_email`. It has a single `default` outgoing connection and doesn't branch.
+
+With `skip: "always"`, the block lasts until the contact stops reaching the step for 180 days. Each blocked arrival renews it.
+
+```typescript
+steps: [
+  { key: 'trigger', type: 'trigger', config: { event_name: 'user.created' } },
+  { key: 'once', type: 'skip_repeats', config: { skip: 'for', duration: '30 days' } },
+  { key: 'welcome', type: 'send_email', config: { template: { id: 'tmpl_123' } } },
+],
+connections: [
+  { from: 'trigger', to: 'once' },
+  { from: 'once', to: 'welcome' },
+],
+```
 
 ### Contact fields in send_email
 
@@ -219,6 +238,13 @@ const { data: run } = await resend.automations.runs.get({
 });
 // run.steps[].status, run.steps[].output, run.steps[].error
 ```
+
+A run that stops early ends with status `skipped`, and the step that stopped it has status `skipped` with `output.reason` set to the skip reason:
+
+| Reason | Cause | Extra `output` fields |
+|--------|-------|-----------------------|
+| `contact_deleted` | The contact was deleted | |
+| `skip_repeats` | A `skip_repeats` step already let this contact through | `blocking_run_id` (the earlier run that let the contact through), `contact_id` (may be absent) |
 
 ### Stop an Automation
 
