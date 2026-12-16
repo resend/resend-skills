@@ -87,11 +87,14 @@ Inbox event payloads carry no email or draft body. See [inboxes.md](inboxes.md#w
 
 ### Create Webhook via API
 
-**Prefer the API** to create webhooks programmatically instead of using the dashboard. This is faster, less error-prone, and gives you the signing secret directly in the response.
+**Prefer the API** to create webhooks programmatically instead of using the dashboard. This is faster, less error-prone, and lets you write the signing secret straight to the secret store.
+
+The `signing_secret` in the response verifies every incoming payload. Write it straight to the user's secret store as `RESEND_WEBHOOK_SECRET`. Never print it, log it or show it to the user. Report the webhook `id` in place of the secret. The examples append it to `.env.local`. Before you write to that file, make sure `.gitignore` covers it.
 
 #### Node.js
 
 ```typescript
+import { appendFileSync } from 'node:fs';
 import { Resend } from 'resend';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -106,47 +109,52 @@ if (error) {
   throw error;
 }
 
-// IMPORTANT: Store the signing secret — you need it to verify incoming webhooks
+// Write the signing secret to the secret store, never to output
+appendFileSync('.env.local', `\nRESEND_WEBHOOK_SECRET=${data.signing_secret}\n`, { mode: 0o600 });
 console.log('Webhook created:', data.id);
-console.log('Signing secret:', data.signing_secret); // whsec_xxxxxxxxxx
 ```
 
 #### Python
 
 ```python
+import os
 import resend
 
-resend.api_key = 're_xxxxxxxxx'
+resend.api_key = os.environ["RESEND_API_KEY"]
 
 webhook = resend.Webhooks.create(params={
     "endpoint": "https://example.com/webhook",
     "events": ["email.delivered", "email.bounced", "email.received"],
 })
 
+# Write the signing secret to the secret store, never to output
+fd = os.open(".env.local", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+with os.fdopen(fd, "a") as f:
+    f.write(f"\nRESEND_WEBHOOK_SECRET={webhook['signing_secret']}\n")
 print(f"Webhook created: {webhook['id']}")
-print(f"Signing secret: {webhook['signing_secret']}")
 ```
 
 #### cURL
 
 ```bash
-curl -X POST 'https://api.resend.com/webhooks' \
-  -H 'Authorization: Bearer re_xxxxxxxxx' \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "endpoint": "https://example.com/webhook",
-    "events": ["email.delivered", "email.bounced", "email.received"]
-  }'
-
-# Response:
-# {
-#   "object": "webhook",
-#   "id": "4dd369bc-aa82-4ff3-97de-514ae3000ee0",
-#   "signing_secret": "whsec_xxxxxxxxxx"
-# }
+# Save the secret and print only the id. On an API error, print the error and save nothing.
+(
+  umask 077
+  curl -sS --fail-with-body -X POST 'https://api.resend.com/webhooks' \
+    -H "Authorization: Bearer $RESEND_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "endpoint": "https://example.com/webhook",
+      "events": ["email.delivered", "email.bounced", "email.received"]
+    }' -o webhook.json || { test -s webhook.json && cat webhook.json >&2; rm -f webhook.json; exit 1; }
+  secret=$(jq -er .signing_secret webhook.json) || { rm -f webhook.json; exit 1; }
+  printf '\nRESEND_WEBHOOK_SECRET=%s\n' "$secret" >> .env.local
+  jq -r .id webhook.json
+  rm webhook.json
+)
 ```
 
-The `signing_secret` is only returned once when you create the webhook. Store it as `RESEND_WEBHOOK_SECRET` immediately.
+The response is `{ "object": "webhook", "id": "<uuid>", "signing_secret": "whsec_..." }`.
 
 ### Webhook Management (List, Get, Update, Delete)
 
@@ -180,12 +188,13 @@ const { data: deleted, error: deleteError } = await resend.webhooks.remove('4dd3
 
 // Rotate the signing secret — for 24 hours payloads are signed with both secrets, then only the new one
 const { data: rotated, error: rotateError } = await resend.webhooks.rotateSigningSecret('4dd369bc-aa82-4ff3-97de-514ae3000ee0');
-// rotated: { object: 'webhook', id, signing_secret: 'whsec_...' }
-// Update RESEND_WEBHOOK_SECRET with rotated.signing_secret right away
+// rotated: { object: 'webhook', id, signing_secret }
+// Within 24 hours, replace RESEND_WEBHOOK_SECRET with rotated.signing_secret in every environment that verifies payloads. Never print it.
 ```
 
 **Key gotchas:**
-- `signing_secret` is in the create, get, and rotate responses — read it back with `get`, rotate it if it leaked
+- `signing_secret` is in the create, get, and rotate responses. Write it to the secret store, never to output. Read it back with `get`, and rotate it if it leaked
+- When you show a `get` response to the user, leave out `signing_secret`
 - Update can change `endpoint` and `events` — partial updates supported
 - Use `.remove()` not `.delete()` in the Node.js SDK
 

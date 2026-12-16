@@ -4,7 +4,7 @@ description: Use when working with the Resend email API — sending transactiona
 license: MIT
 metadata:
     author: resend
-    version: "3.20.0"
+    version: "3.20.1"
     homepage: https://resend.com/agent-skills
     source: https://github.com/resend/resend-skills
     openclaw:
@@ -195,6 +195,8 @@ export RESEND_API_KEY=re_xxxxxxxxx
 ```
 
 Get your key at [resend.com/api-keys](https://resend.com/api-keys).
+
+Never print, log or show the user a secret the API sends back: the `token` from API key create, or the `signing_secret` from webhook create, get and rotate. Write it straight to the user's secret store, and report the `id` in place of the secret. Make sure `.gitignore` covers any file that holds a secret.
 
 ### Detect Project Language
 
