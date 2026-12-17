@@ -125,7 +125,7 @@ Ask your human:
 1. **Environment file method:** Human creates `.env` file directly: `echo "RESEND_API_KEY=re_xxx" >> .env`
 2. **Password manager / secrets manager:** Human stores key in 1Password, Vault, etc.
 
-If your human pastes a key in chat anyway, do not use it. Ask them to revoke it, create a new one, and store the new key with one of the methods above.
+If your human pastes a key in chat anyway, do not use it. Ask them to delete it, create a new one, and store the new key with one of the methods above.
 
 ### API Key Permissions
 
@@ -135,7 +135,7 @@ If your human has an existing Resend account with other projects, keep the risk 
 
 1. **Use a dedicated account for the agent** when possible, so a leaked key cannot reach other projects
 2. **Keep the key on the server only.** Never pass it to the AI model or put it in a prompt
-3. **Rotate the key** if it was ever committed or shown in chat
+3. **Delete the key and create a new one** if it was ever committed or shown in chat
 
 ## Domain Setup
 
