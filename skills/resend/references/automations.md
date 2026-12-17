@@ -2,7 +2,7 @@
 
 ## Overview
 
-Automations are event-driven workflows composed of steps connected in a directed graph. Each automation has a trigger step that starts the flow, followed by action steps (send email, delay, wait for event, condition, contact update, contact delete, add to segment).
+Automations are event-driven workflows composed of steps connected in a directed graph. Each automation has a trigger step that starts the flow, followed by action steps (send email, delay, wait for event, condition, contact update, contact delete, add to segment, topic update).
 
 Automations are created in a `disabled` state by default. Set `status: "enabled"` to activate.
 
@@ -44,6 +44,27 @@ Each step has a `key` (unique within the graph), a `type`, and a `config` object
 | `contact_update` | `{ first_name?, last_name?, unsubscribed?, properties? }` | Updates the contact |
 | `contact_delete` | `{}` | Deletes the contact |
 | `add_to_segment` | `{ segment_id: string }` | Adds the contact to a segment |
+| `topic_update` | `{ topic_id: string, subscription: "opt_in" \| "opt_out" }` | Opts the contact in or out of one topic |
+
+### Update topic subscription
+
+Use `topic_update` to opt the run's contact in or out of one topic. One topic per step. It has a single `default` outgoing connection.
+
+Opting in does not clear a global unsubscribe. Opting out of every topic does not set one. The subscription is saved before the next step, so a following `send_email` on that topic uses the new value. A missing or deleted topic is rejected with a 422 when the automation is saved.
+
+When the step finishes, output has `contact_id`, `topic_id`, `subscription`, and `changed`. `changed` is false when the contact's subscription already matched.
+
+```typescript
+steps: [
+  { key: 'trigger', type: 'trigger', config: { event_name: 'user.signed_up' } },
+  { key: 'opt_in', type: 'topic_update', config: { topic_id: 'topic_xxx', subscription: 'opt_in' } },
+  { key: 'welcome', type: 'send_email', config: { template: { id: 'tmpl_123' } } },
+],
+connections: [
+  { from: 'trigger', to: 'opt_in' },
+  { from: 'opt_in', to: 'welcome' },
+],
+```
 
 ### Contact fields in send_email
 
