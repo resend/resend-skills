@@ -126,6 +126,32 @@ Returns the full run object including step-level execution details.
 
 ---
 
+## automations runs cancel
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--automation-id <id>` | string | Yes | Automation ID |
+| `--run-id <id>` | string | Yes | Run ID |
+
+Cancels a single run and skips its remaining steps. Emails the run already sent stay sent, and the automation stays enabled. To disable the automation and cancel all of its runs in progress, use `automations stop` instead.
+
+You can cancel a run that's `running` or `quota_exceeded`. Cancelling a run that's `completed`, `failed`, or `skipped` fails with `cancel_error`. Cancelling a run that's already cancelled succeeds and changes nothing.
+
+Returns `{"object":"automation_run","id":"<run-id>","status":"cancelled"}`.
+
+---
+
+## automations runs retry
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--automation-id <id>` | string | Yes | Automation ID |
+| `--run-id <id>` | string | Yes | Run ID |
+
+Retries a `quota_exceeded` run, or a run that failed with an internal error in the last 30 days. A `quota_exceeded` run resumes and keeps its ID. A `failed` run is retried as a new run with a new ID, and the failed run stays `failed`. A retry can send emails. The automation must be enabled, and test runs can't be retried. If the plan is over its automation run limit, the retry fails until the plan has runs left. Returns `{"object":"automation_run","id":"<run-id>"}`.
+
+---
+
 ## events list
 
 | Flag | Type | Default | Description |
