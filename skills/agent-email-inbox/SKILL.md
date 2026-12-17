@@ -4,7 +4,7 @@ description: Use when building any system where email content triggers actions â
 license: MIT
 metadata:
     author: resend
-    version: "4.1.2"
+    version: "4.1.3"
     homepage: https://resend.com/agent-skills
     source: https://github.com/resend/resend-skills
     openclaw:
@@ -124,7 +124,8 @@ Ask your human:
 
 1. **Environment file method:** Human creates `.env` file directly: `echo "RESEND_API_KEY=re_xxx" >> .env`
 2. **Password manager / secrets manager:** Human stores key in 1Password, Vault, etc.
-3. **If key must be shared in chat:** Human should rotate the key immediately after setup
+
+If your human pastes a key in chat anyway, do not use it. Ask them to delete it, create a new one, and store the new key with one of the methods above.
 
 ### API Key Permissions
 
@@ -134,7 +135,7 @@ If your human has an existing Resend account with other projects, keep the risk 
 
 1. **Use a dedicated account for the agent** when possible, so a leaked key cannot reach other projects
 2. **Keep the key on the server only.** Never pass it to the AI model or put it in a prompt
-3. **Rotate the key** if it was ever pasted in chat or committed
+3. **Delete the key and create a new one** if it was ever committed or shown in chat
 
 ## Domain Setup
 
