@@ -193,7 +193,7 @@ const { data: rotated, error: rotateError } = await resend.webhooks.rotateSignin
 ```
 
 **Key gotchas:**
-- `signing_secret` is in the create, get, and rotate responses. Write it to the secret store, never to output. Read it back with `get`, and rotate it if it leaked
+- `signing_secret` is in the create, get, and rotate responses. Write it to the secret store, never to output. If it is lost or leaked, rotate it and write the new one straight to the secret store
 - When you show a `get` response to the user, leave out `signing_secret`
 - Update can change `endpoint` and `events` — partial updates supported
 - Use `.remove()` not `.delete()` in the Node.js SDK
