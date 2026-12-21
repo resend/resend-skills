@@ -15,7 +15,7 @@ Automations are created in a `disabled` state by default. Set `status: "enabled"
 | Create | `resend.automations.create(params)` | Returns automation ID |
 | Get | `resend.automations.get(id)` | Returns full automation with steps and connections |
 | List | `resend.automations.list(params?)` | Filter by `status`, cursor-paginated |
-| Update | `resend.automations.update(params)` | Partial update — name, status, or steps+connections |
+| Update | `resend.automations.update(id, params)` | Partial update — name, status, or steps+connections |
 | Duplicate | `resend.automations.duplicate(id)` | Copies steps and connections, returns the new automation ID |
 | Delete | `resend.automations.remove(id)` | Permanent |
 | Stop | `resend.automations.stop(id)` | Sets status to `disabled` |
@@ -209,16 +209,14 @@ When updating the workflow graph, both `steps` and `connections` must be provide
 
 ```typescript
 // Enable/disable without changing the graph
-const { data, error } = await resend.automations.update({
-  id: 'aut_abc123',
+const { data, error } = await resend.automations.update('aut_abc123', {
   status: 'disabled',
 });
 ```
 
 ```typescript
 // Update the full graph (steps + connections required together)
-const { data, error } = await resend.automations.update({
-  id: 'aut_abc123',
+const { data, error } = await resend.automations.update('aut_abc123', {
   steps: [/* full step array */],
   connections: [/* full connections array */],
 });
@@ -227,8 +225,7 @@ const { data, error } = await resend.automations.update({
 ### Enable an Automation
 
 ```typescript
-const { data, error } = await resend.automations.update({
-  id: 'aut_abc123',
+const { data, error } = await resend.automations.update('aut_abc123', {
   status: 'enabled',
 });
 ```
