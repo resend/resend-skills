@@ -4,7 +4,7 @@
 
 Automations are event-driven workflows composed of steps connected in a directed graph. Each automation has a trigger step that starts the flow, followed by action steps (send email, delay, wait for event, condition, contact update, contact delete, add to segment, topic update).
 
-Automations are created in a `disabled` state by default. Set `status: "enabled"` to activate.
+Automations are created in a `disabled` state by default. Set `status: "enabled"` to publish the latest workflow and turn the automation on (see [Enable an Automation](#enable-an-automation)).
 
 ## SDK Methods
 
@@ -205,7 +205,7 @@ const { data, error } = await resend.automations.create({
 
 ### Update an Automation
 
-When updating the workflow graph, both `steps` and `connections` must be provided together. You can update `name` or `status` independently.
+When updating the workflow graph, both `steps` and `connections` must be provided together. They replace the workflow and delete any pending draft. You can update `name` or `status` independently.
 
 ```typescript
 // Enable/disable without changing the graph
@@ -223,6 +223,29 @@ const { data, error } = await resend.automations.update({
   connections: [/* full connections array */],
 });
 ```
+
+### Enable an Automation
+
+```typescript
+const { data, error } = await resend.automations.update({
+  id: 'aut_abc123',
+  status: 'enabled',
+});
+```
+
+If the automation is off (`disabled` or `draining`), enabling checks its latest workflow (the pending draft, if any), publishes it, and turns the automation on. If it is already `enabled`, nothing changes and a pending draft stays unpublished.
+
+When a check fails, nothing is published and the status stays the same. The API returns one error at a time:
+
+| Status | Code | Message |
+|--------|------|---------|
+| 422 | `validation_error` | `` This automation has no steps to run. Send `steps` and `connections` in a PATCH request, then enable it. `` |
+| 422 | `validation_error` | `` This automation has no trigger step. Send `steps` and `connections` with a trigger, then enable it. `` |
+| 422 | `validation_error` | `Connect the trigger to at least one step.` |
+| 422 | `validation_error` | `Step "<key>": <message>` (for example, a `send_email` step whose template is not published) |
+| 409 | `resource_locked` | `The automation changed while it was being enabled. Try again.` |
+
+Fix the problem and enable again. On a 409, retry the same request.
 
 ### List and Monitor Runs
 
@@ -254,6 +277,7 @@ const { data, error } = await resend.automations.stop('aut_abc123');
 const { data, error } = await resend.automations.duplicate('aut_abc123');
 // data.id is the new automation's ID
 // The copy starts disabled, named "<original name> (Copy)"
+// It does not run until you enable it
 ```
 
 ## Constraints
@@ -276,4 +300,6 @@ const { data, error } = await resend.automations.duplicate('aut_abc123');
 | Using `seconds` in delay config (old naming) | Use `duration` (e.g. `"30 minutes"`) — `seconds` is no longer accepted |
 | Forgetting to enable the automation | Automations default to `disabled` — set `status: "enabled"` on create or update |
 | Enabling returns 422 with `Step "<key>": <message>` | Turning an automation on (from `disabled` or `draining`) checks each `send_email` step against its template's current published version. The message names only the first failing step. Fix the template (and publish it) or the step, then enable again. Repeat until it turns on |
+| Expecting a duplicate to run right away | The copy starts `disabled`. Set `status: "enabled"` to publish its workflow and turn it on |
+| Expecting a pending draft to survive a graph update | Sending `steps` and `connections` replaces the workflow and deletes any pending draft |
 | Not checking `error` in Node.js | SDK returns `{ data, error }`, does not throw — always destructure and check |
