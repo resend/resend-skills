@@ -98,7 +98,7 @@ for (const finding of data.data) {
 | `members.*` | Returns `403` | Send the user to `dashboard_url`. Enforcing MFA for the team doesn't pass `members.mfa_enabled` by itself: each member has to enable it |
 | `team.*` | Always empty | Send the user to `dashboard_url` |
 
-Confirm with the user before you delete a key or revoke an app. A fix shows up after the next run.
+Confirm with the user before you delete a key or revoke an app. Fixed keys and apps leave the findings right away, and `finding_count` goes down with them. SDK versions and the check's `status` update on the next run.
 
 ## Recheck
 
@@ -148,4 +148,4 @@ Each finding has `object`, `id` and `name`. `object` is `api_key`, `oauth_grant`
 | Creating a new key to lower a key's permission | The user can edit the permission in the dashboard and keep the same key |
 | Reading results right after a recheck | The recheck runs in the background. Poll the list until every check's `updated_at` changes |
 | Rechecking in a loop | The team gets 10 rechecks an hour and 50 a day. Handle `429` and wait for `retry-after` |
-| Treating a failed check with 0 findings as an error | For `api_keys.recently_used` and `oauth_grants.recently_used`, it usually means every flagged key or app was used after the last run. Recheck to confirm |
+| Treating a failed check with 0 findings as an error | `team.*` checks never have findings. For checks about API keys and apps, it usually means every flagged key or app was fixed or used again after the last run. Recheck to confirm |
