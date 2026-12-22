@@ -91,7 +91,7 @@ email = resend.Emails.send({
     "to": ["delivered@resend.dev"],
     "subject": "Hello World",
     "html": "<p>Email body here</p>",
-}, idempotency_key=f"welcome-email/{user_id}")
+}, options={"idempotency_key": f"welcome-email/{user_id}"})
 ```
 
 ### Single vs Batch Decision
