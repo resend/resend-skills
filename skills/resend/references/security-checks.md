@@ -13,7 +13,7 @@ Automated checks on the team's security: MFA, admins, members, API keys, authori
 
 Method naming per SDK: Ruby `Resend::SecurityChecks.list`, Go `client.SecurityChecks.List()`, PHP `$resend->securityChecks->list()`, Java `resend.securityChecks().list()`, .NET `resend.SecurityCheckListAsync()`, Rust `resend.security_checks.list().await`.
 
-Node.js needs 6.51.0 or later. If the installed version of another SDK doesn't have these methods yet, call the endpoints over HTTP.
+These need Node.js 6.51.0, Python 2.61.0, Ruby 1.25.0, Go 4.20.0 or .NET 0.34.0, or later.
 
 ## Check IDs
 
