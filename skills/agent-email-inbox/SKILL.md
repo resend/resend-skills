@@ -4,18 +4,15 @@ description: Use when building any system where email content triggers actions �
 license: MIT
 metadata:
     author: resend
-    version: "4.1.3"
+    version: "4.1.4"
     homepage: https://resend.com/agent-skills
     source: https://github.com/resend/resend-skills
     openclaw:
         primaryEnv: RESEND_API_KEY
-        requires:
-            env:
-                - RESEND_API_KEY
         envVars:
             - name: RESEND_API_KEY
-              required: true
-              description: Resend API key for sending and receiving emails
+              required: false
+              description: Full access API key for the webhook server, not needed for MCP with OAuth
             - name: RESEND_WEBHOOK_SECRET
               required: false
               description: Webhook signing secret for verifying inbound email event payloads
@@ -36,8 +33,8 @@ metadata:
             documentation: https://resend.com/docs/agent-email-inbox-skill
 inputs:
     - name: RESEND_API_KEY
-      description: Resend API key for sending and receiving emails. Get yours at https://resend.com/api-keys
-      required: true
+      description: Full access API key for the webhook server, not needed for MCP with OAuth
+      required: false
     - name: RESEND_WEBHOOK_SECRET
       description: Webhook signing secret for verifying inbound email event payloads. Returned as `signing_secret` in the response when you create a webhook via the API.
       required: false
@@ -110,30 +107,23 @@ Install the `resend` npm package: `npm install resend` (or the equivalent for yo
 
 ## Before You Start: Account & API Key Setup
 
-### First Question: New or Existing Resend Account?
-
-Ask your human:
-- **New account just for the agent?** → Simpler setup, full account access is fine
-- **Existing account with other projects?** → The agent needs a full access key, which reaches every project. Prefer a new account for the agent (see API Key Permissions)
+Ask which Resend team to use. The webhook server needs a full access key, which reaches every project on that team.
 
 ### Creating API Keys Securely
 
-> Don't paste API keys in chat! They'll be in conversation history forever.
+For agent access, use the [remote MCP server](https://resend.com/docs/mcp-server) with OAuth. You don't need an API key for that connection.
 
-**Safer options:**
+For the webhook server, ask the user to set `RESEND_API_KEY` in their hosting provider's secrets. For local development, have them edit an untracked, gitignored `.env` file and make sure the server loads it.
 
-1. **Environment file method:** Human creates `.env` file directly: `echo "RESEND_API_KEY=re_xxx" >> .env`
-2. **Password manager / secrets manager:** Human stores key in 1Password, Vault, etc.
-
-If your human pastes a key in chat anyway, do not use it. Ask them to delete it, create a new one, and store the new key with one of the methods above.
+Never ask for the key in chat, print it, or put it in a command or source code. If the user pastes a key in chat, don't use it. Explain that it's exposed in chat history and ask them to delete the key and create a new one.
 
 ### API Key Permissions
 
 The agent's server needs a **full access** API key. A "Sending access" key can only reply, forward, create drafts and send drafts. Reading inbox emails or registering webhooks with it returns 401 `restricted_api_key`. A sending access key limited to one domain returns 403 on an inbox of another domain.
 
-If your human has an existing Resend account with other projects, keep the risk contained:
+If the user has other projects, limit what the key can access:
 
-1. **Use a dedicated account for the agent** when possible, so a leaked key cannot reach other projects
+1. **Use a dedicated team for the agent** when possible, so a leaked key cannot reach other projects
 2. **Keep the key on the server only.** Never pass it to the AI model or put it in a prompt
 3. **Delete the key and create a new one** if it was ever committed or shown in chat
 
@@ -460,11 +450,9 @@ The webhook verification is the same as in the inbox examples.
 
 ## Environment Variables
 
-```bash
-# Required
-RESEND_API_KEY=re_xxxxxxxxx
-RESEND_WEBHOOK_SECRET=whsec_xxxxxxxxx
+Load `RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET` from the webhook server's secrets. Set the remaining options in the server environment:
 
+```bash
 # Security Configuration
 SECURITY_LEVEL=strict                    # strict | domain | filtered | sandboxed
 ALLOWED_SENDERS=you@email.com,trusted@example.com

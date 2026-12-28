@@ -4,18 +4,15 @@ description: Use when working with the Resend email API — sending transactiona
 license: MIT
 metadata:
     author: resend
-    version: "3.21.1"
+    version: "3.21.2"
     homepage: https://resend.com/agent-skills
     source: https://github.com/resend/resend-skills
     openclaw:
         primaryEnv: RESEND_API_KEY
-        requires:
-            env:
-                - RESEND_API_KEY
         envVars:
             - name: RESEND_API_KEY
-              required: true
-              description: Resend API key for sending and receiving emails
+              required: false
+              description: Server-side API key for direct API calls, not needed for MCP with OAuth
             - name: RESEND_WEBHOOK_SECRET
               required: false
               description: Webhook signing secret for verifying event payloads
@@ -24,8 +21,8 @@ metadata:
             documentation: https://resend.com/docs/resend-skill
 inputs:
     - name: RESEND_API_KEY
-      description: Resend API key for sending and receiving emails. Get yours at https://resend.com/api-keys
-      required: true
+      description: Server-side API key for direct API calls, not needed for MCP with OAuth
+      required: false
     - name: RESEND_WEBHOOK_SECRET
       description: Webhook signing secret for verifying event payloads. Found in the Resend dashboard under Webhooks after creating an endpoint.
       required: false
@@ -191,12 +188,11 @@ See [installation.md](references/installation.md) for the minimum version per la
 
 ### API Key
 
-Store in environment variable — never hardcode:
-```bash
-export RESEND_API_KEY=re_xxxxxxxxx
-```
+For agent access, use the [remote MCP server](https://resend.com/docs/mcp-server) with OAuth. You don't need an API key.
 
-Get your key at [resend.com/api-keys](https://resend.com/api-keys).
+For SDK or direct API calls, read `RESEND_API_KEY` from the server environment. If it's missing, ask the user to [create an API key](https://resend.com/api-keys) and set it in their project's secrets. Never ask for the key in chat, print it, or put it in a command, source code, or a client bundle.
+
+If the user pastes a key in chat, don't use it. Ask them to delete the exposed key and create a new one.
 
 Never print, log or show the user a secret the API sends back: the `token` from API key create, or the `signing_secret` from webhook create, get and rotate. Write it straight to the user's secret store, and report the `id` in place of the secret. Make sure `.gitignore` covers any file that holds a secret.
 

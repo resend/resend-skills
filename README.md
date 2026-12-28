@@ -45,9 +45,8 @@ Skills marked **"Synced from"** are automatically synced from their source repos
 ## Prerequisites
 
 - A Resend account with a verified domain
-- API key stored in `RESEND_API_KEY` environment variable
-
-Get your API key at [resend.com/api-keys](https://resend.com/api-keys)
+- For agent access, connect the [remote MCP server](https://resend.com/docs/mcp-server) with OAuth. No API key is needed.
+- For SDK or direct API calls, [create an API key](https://resend.com/api-keys) and set `RESEND_API_KEY` in your server's secrets. Never paste the key in chat or a shell command.
 
 ## License
 
