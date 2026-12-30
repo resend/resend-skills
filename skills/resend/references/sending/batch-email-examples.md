@@ -318,7 +318,7 @@ def send_batch_with_retry(
     for attempt in range(max_retries + 1):
         try:
             result = resend.Batch.send(emails, options={"idempotency_key": idempotency_key})
-            return BatchResult(success=True, data=result)
+            return BatchResult(success=True, data=result["data"])
         except resend.exceptions.ValidationError as e:
             # Don't retry validation errors
             return BatchResult(success=False, error=str(e), retryable=False)
@@ -578,7 +578,7 @@ class BatchEmailService {
       const { data, error } = await resend.batch.send(emails, { idempotencyKey });
 
       if (!error) {
-        return { success: true, data, retryable: false };
+        return { success: true, data: data.data, retryable: false };
       }
 
       // Non-retryable errors
@@ -743,7 +743,7 @@ class BatchEmailService:
         for attempt in range(max_retries + 1):
             try:
                 result = resend.Batch.send(emails, options={"idempotency_key": idempotency_key})
-                return BatchResult(success=True, data=result)
+                return BatchResult(success=True, data=result["data"])
             except resend.exceptions.ValidationError as e:
                 return BatchResult(success=False, error=str(e), retryable=False)
             except resend.exceptions.ResendError as e:
