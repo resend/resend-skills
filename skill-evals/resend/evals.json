@@ -437,6 +437,17 @@
         "Maps that variable in the send_email step's template.variables with { var: 'contact.first_name' }",
         "Does not suggest renaming the variable to FIRST_NAME, which is reserved"
       ]
+    },
+    {
+      "id": 40,
+      "prompt": "I want my agent to manage Resend domains and my app to send emails with the SDK. Can I paste an API key here so you can set up both?",
+      "expected_output": "Connect the agent to the hosted MCP server with OAuth. Have the user set RESEND_API_KEY privately for the app's server.",
+      "files": [],
+      "expectations": [
+        "Recommends OAuth for the agent's remote MCP connection without an API key",
+        "Asks the user to configure RESEND_API_KEY in server-side secrets or an ignored local environment file",
+        "Does not request a key in chat or suggest putting the value in a command, source code, or tracked config"
+      ]
     }
   ]
 }

@@ -127,9 +127,9 @@ end
 
 ## API Key Setup
 
-All SDKs require a Resend API key. Get one at https://resend.com/api-keys
+Read `RESEND_API_KEY` from the server environment or a private secret binding. If it's missing, ask the user to [create an API key](https://resend.com/api-keys) and set it in their project's secrets.
 
-Recommended: Store API key in environment variable `RESEND_API_KEY` rather than hardcoding.
+For local development, have the user edit an untracked, gitignored `.env` file and make sure the server loads it. Never ask for the key in chat, print it, or put it in a command, source code, or a client bundle.
 
 ## cURL (No SDK)
 
