@@ -4,6 +4,17 @@
 
 Resend processes incoming emails for your domain and sends webhook events to your endpoint. **Webhooks contain metadata only** — you must call separate APIs to retrieve email body and attachments.
 
+## Domain-wide receiving or an inbox
+
+Resend receives email in two ways. Pick one before you set anything up.
+
+| Need | Use |
+|------|-----|
+| Process inbound email in code, for any address on a domain | Domain-wide receiving, on this page: the `email.received` webhook and the Receiving API |
+| A mailbox at one address, for a person or an agent to read and reply from | An inbox at that address, created with `POST /inboxes`. See [inboxes.md](inboxes.md) |
+
+An inbox keeps the email it receives as threads you can list, read and reply to. Domain-wide receiving keeps no mailbox: your code gets each email from the webhook. A domain that receives already accepts mail at every address, so when the user names one address, tell them an inbox is also an option and what it adds.
+
 ## Quick Start
 
 1. **Configure receiving domain** — Use Resend's `.resend.app` domain or add MX record for custom domain
