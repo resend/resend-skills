@@ -21,6 +21,10 @@ These are the minimum versions required for full functionality (sending, receivi
 
 Inboxes (`inboxes.*`) need Node.js `resend` >= 6.36.0 or Python `resend` >= 2.51.0. For the other languages, install the latest version. See [inboxes.md](inboxes.md).
 
+Idempotency keys on `events.send` need Node.js `resend` >= 6.42.0 or Python `resend` >= 2.57.0. See [events.md](events.md#idempotency-keys-on-send).
+
+Security checks (`securityChecks.*`) need Node.js `resend` >= 6.51.0, Python `resend` >= 2.61.0, Ruby `resend` >= 1.25.0, Go `resend-go/v4` >= 4.20.0 or .NET `Resend` >= 0.34.0. See [security-checks.md](security-checks.md#sdk-methods).
+
 ## Detecting Project Language
 
 Check for these files to determine the project's language/framework:
@@ -133,7 +137,7 @@ For quick tests or languages without an SDK, use the REST API directly:
 
 ```bash
 curl -X POST 'https://api.resend.com/emails' \
-  -H 'Authorization: Bearer re_xxxxxxxxx' \
+  -H "Authorization: Bearer $RESEND_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
     "from": "Acme <onboarding@resend.dev>",

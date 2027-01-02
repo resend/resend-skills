@@ -317,8 +317,8 @@ def send_batch_with_retry(
 ) -> BatchResult:
     for attempt in range(max_retries + 1):
         try:
-            result = resend.Batch.send(emails, idempotency_key=idempotency_key)
-            return BatchResult(success=True, data=result)
+            result = resend.Batch.send(emails, options={"idempotency_key": idempotency_key})
+            return BatchResult(success=True, data=result["data"])
         except resend.exceptions.ValidationError as e:
             # Don't retry validation errors
             return BatchResult(success=False, error=str(e), retryable=False)
@@ -427,7 +427,7 @@ def chunk_list(lst: List, size: int) -> List[List]:
 
 def send_chunk(chunk: List[dict], idempotency_key: str) -> dict:
     try:
-        result = resend.Batch.send(chunk, idempotency_key=idempotency_key)
+        result = resend.Batch.send(chunk, options={"idempotency_key": idempotency_key})
         return {"success": True, "data": result}
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -578,7 +578,7 @@ class BatchEmailService {
       const { data, error } = await resend.batch.send(emails, { idempotencyKey });
 
       if (!error) {
-        return { success: true, data, retryable: false };
+        return { success: true, data: data.data, retryable: false };
       }
 
       // Non-retryable errors
@@ -742,8 +742,8 @@ class BatchEmailService:
         # Send with retry
         for attempt in range(max_retries + 1):
             try:
-                result = resend.Batch.send(emails, idempotency_key=idempotency_key)
-                return BatchResult(success=True, data=result)
+                result = resend.Batch.send(emails, options={"idempotency_key": idempotency_key})
+                return BatchResult(success=True, data=result["data"])
             except resend.exceptions.ValidationError as e:
                 return BatchResult(success=False, error=str(e), retryable=False)
             except resend.exceptions.ResendError as e:

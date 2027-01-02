@@ -1,10 +1,10 @@
 ---
 name: resend
-description: Use when working with the Resend email API — sending transactional emails (single or batch), receiving inbound emails via webhooks, managing email templates, tracking delivery events, managing domains, contacts, broadcasts, webhooks, API keys, inboxes (threads, labels, drafts, replies), automations, events, viewing API request logs, checking account usage and quotas, or setting up the Resend SDK. Always use this skill when the user mentions Resend, even for simple tasks like "send an email with Resend" — the skill contains critical gotchas (idempotency keys, webhook verification, template variable syntax) that prevent common production issues.
+description: Use when working with the Resend email API — sending transactional emails (single or batch), receiving inbound emails via webhooks, managing email templates, tracking delivery events, managing domains, contacts, broadcasts, webhooks, API keys, inboxes (threads, labels, drafts, replies), automations, events, viewing API request logs, checking account usage and quotas, running security checks, or setting up the Resend SDK. Always use this skill when the user mentions Resend, even for simple tasks like "send an email with Resend" — the skill contains critical gotchas (idempotency keys, webhook verification, template variable syntax) that prevent common production issues.
 license: MIT
 metadata:
     author: resend
-    version: "3.18.4"
+    version: "3.21.4"
     homepage: https://resend.com/agent-skills
     source: https://github.com/resend/resend-skills
     openclaw:
@@ -45,6 +45,7 @@ references:
     - automations.md
     - events.md
     - usage.md
+    - security-checks.md
     - inboxes.md
     - installation.md
     - fetch-all-templates.mjs
@@ -91,7 +92,7 @@ email = resend.Emails.send({
     "to": ["delivered@resend.dev"],
     "subject": "Hello World",
     "html": "<p>Email body here</p>",
-}, idempotency_key=f"welcome-email/{user_id}")
+}, options={"idempotency_key": f"welcome-email/{user_id}"})
 ```
 
 ### Single vs Batch Decision
@@ -159,10 +160,10 @@ export async function POST(req: Request) {
 | **Full SDK examples** (Node.js, Python, Go, cURL) | [sending/single-email-examples.md](references/sending/single-email-examples.md) |
 | **Idempotency, retries, error handling** | [sending/best-practices.md](references/sending/best-practices.md) |
 | **Get, list, reschedule, cancel emails, retrieve metrics** | [sending/email-management.md](references/sending/email-management.md) |
-| **Receive inbound emails** | [receiving.md](references/receiving.md) — domain setup, webhooks, attachments |
+| **Receive inbound emails** in code, for any address on a domain | [receiving.md](references/receiving.md) — domain setup, webhooks, attachments |
 | **Manage templates** (CRUD, variables) | [templates.md](references/templates.md) — lifecycle, aliases, pagination |
 | **Set up webhooks** (events, verification) | [webhooks.md](references/webhooks.md) — verification, CRUD, retry schedule, IP allowlist |
-| **Manage domains** (create, verify, claim, DNS) | [domains.md](references/domains.md) — regions, TLS, tracking, claiming, capabilities |
+| **Manage domains** (create, verify, claim, DNS) | [domains.md](references/domains.md) — regions, TLS, tracking, claiming, Domain Connect links, capabilities |
 | **Manage contacts** (CRUD, properties) | [contacts.md](references/contacts.md) — segments, topics, custom properties, bulk CSV import |
 | **Send broadcasts** (marketing campaigns) | [broadcasts.md](references/broadcasts.md) — lifecycle, scheduling, template variables |
 | **Manage API keys** | [api-keys.md](references/api-keys.md) — permission scoping, domain restrictions |
@@ -171,9 +172,10 @@ export async function POST(req: Request) {
 | **Manage segments** (contact groups) | [segments.md](references/segments.md) — broadcast targeting, contact grouping |
 | **Manage topics** (subscriptions) | [topics.md](references/topics.md) — opt-in/out preferences, broadcast filtering |
 | **Create automations** (event-driven workflows) | [automations.md](references/automations.md) — steps, connections, runs, conditions |
-| **Define and send events** (automation triggers) | [events.md](references/events.md) — schemas, payloads, contact association |
+| **Define and send events** (automation triggers) | [events.md](references/events.md) — schemas, payloads, contact association, idempotency keys |
 | **Check account usage and quotas** | [usage.md](references/usage.md) — emails, contacts, segments, broadcasts, AI credits, automation runs, domains, rate limit |
-| **Manage inboxes** (threads, replies, drafts) | [inboxes.md](references/inboxes.md) — labels, folders, search, agent settings, inbox webhook events |
+| **Check the team's security** | [security-checks.md](references/security-checks.md) — MFA, admins, members, API keys, authorized apps, SDK versions, rechecks |
+| **Manage inboxes**: a mailbox at one address for a person or an agent (threads, replies, drafts) | [inboxes.md](references/inboxes.md) — labels, folders, search, agent settings, inbox webhook events |
 | **Install SDK** (8+ languages) | [installation.md](references/installation.md) |
 | **Set up an AI agent inbox** | Install the `agent-email-inbox` skill — covers security levels for untrusted input |
 
@@ -195,6 +197,8 @@ export RESEND_API_KEY=re_xxxxxxxxx
 ```
 
 Get your key at [resend.com/api-keys](https://resend.com/api-keys).
+
+Never print, log or show the user a secret the API sends back: the `token` from API key create, or the `signing_secret` from webhook create, get and rotate. Write it straight to the user's secret store, and report the `id` in place of the secret. Make sure `.gitignore` covers any file that holds a secret.
 
 ### Detect Project Language
 

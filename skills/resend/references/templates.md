@@ -198,6 +198,7 @@ Every template maintains full version history. Reverting creates a new draft fro
 | `html` + `template` in same send call | Mutually exclusive — remove `html` when using template |
 | Using `FIRST_NAME`, `EMAIL` as variable keys | Reserved — rename to `USER_FIRST_NAME`, `USER_EMAIL` |
 | `{{{contact.first_name}}}` or `{{{contact.first_name\|there}}}` in a template | Broadcast-only syntax. Declare a template variable and pass it in `variables` on `emails.send`, or map it to `contact.first_name` in the automation's `send_email` step |
+| Publish returns 422 `validation_error`: the version would break live automations | The new version adds a problem for an automation that sends it: a new variable with no fallback that the `send_email` step doesn't map, a removed `from` or `subject`, or unsupported syntax like `{{{contact.first_name}}}`. Add a `fallbackValue` or put back `from`/`subject`, then publish again. The published version keeps sending meanwhile. Changing the automation's `send_email` step instead needs the automation stopped first, which cancels its runs in progress |
 | Variable without fallback missing at send | Add `fallbackValue` or always provide the variable |
 | Calling `.delete()` | SDK method is `.remove()` |
 | Expecting alias = name | `alias` is a separate referenceable slug; `name` is display-only |

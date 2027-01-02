@@ -128,9 +128,10 @@ const { data, error } = await resend.broadcasts.recipients('bc_abc123', {
 ## Python Example
 
 ```python
+import os
 import resend
 
-resend.api_key = "re_xxxxxxxxx"
+resend.api_key = os.environ["RESEND_API_KEY"]
 
 broadcast = resend.Broadcasts.create({
     "name": "March Newsletter",

@@ -57,9 +57,10 @@ const { data: deleted } = await resend.contactProperties.remove(data.id);
 ## Python Example
 
 ```python
+import os
 import resend
 
-resend.api_key = "re_xxxxxxxxx"
+resend.api_key = os.environ["RESEND_API_KEY"]
 
 prop = resend.ContactProperties.create({
     "key": "company_name",
